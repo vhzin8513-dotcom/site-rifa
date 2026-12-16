@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rifa de Fim de Ano – TV 54"</title>
+<style>
+:root{--pri:#c2410c;--pri2:#fdba74;--bg:#fff7ed;--txt:#1c1917}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:var(--bg);color:var(--txt)}
+header{background:linear-gradient(135deg,#b91c1c,#c2410c);color:#fff;padding:44px 20px 60px;text-align:center}
+header h1{font-size:2.2rem}
+.premio{max-width:900px;margin:-36px auto 20px;background:#fff;border-radius:16px;padding:24px;box-shadow:0 10px 30px #0001;display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+.premio .tv{font-size:6rem;line-height:1}
+.premio .info{flex:1;min-width:220px}
+.preco{font-size:1.6rem;color:var(--pri);font-weight:800;margin:6px 0}
+.barra{background:#ffedd5;border-radius:99px;height:14px;overflow:hidden;margin-top:10px}
+.barra div{background:var(--pri);height:100%;width:0;transition:width .4s}
+main{max-width:900px;margin:0 auto;padding:0 20px 140px}
+.legenda{display:flex;gap:16px;margin:16px 0;font-size:.9rem;flex-wrap:wrap}
+.legenda span:before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:middle}
+.l1:before{background:#fff;border:2px solid var(--pri2)}.l2:before{background:var(--pri)}.l3:before{background:#fde68a}.l4:before{background:#d6d3d1}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:7px}
+.num{padding:11px 0;text-align:center;border-radius:10px;background:#fff;border:2px solid var(--pri2);cursor:pointer;font-weight:700;user-select:none}
+.num.sel{background:var(--pri);color:#fff;border-color:var(--pri)}
+.num.res{background:#fde68a;border-color:#fde68a;cursor:not-allowed}
+.num.pago{background:#d6d3d1;border-color:#d6d3d1;color:#78716c;cursor:not-allowed;text-decoration:line-through}
+.rodape{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -6px 20px #0002;padding:14px 20px;display:flex;justify-content:center;gap:20px;align-items:center;flex-wrap:wrap}
+.rodape strong{color:var(--pri);font-size:1.3rem}
+button{background:var(--pri);color:#fff;border:none;padding:13px 24px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}button.sec{background:#e7e5e4;color:var(--txt)}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal.on{display:flex}
+.caixa{background:#fff;border-radius:16px;padding:26px;max-width:430px;width:100%;max-height:92vh;overflow:auto}
+.caixa h2{margin-bottom:12px}
+input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;margin-bottom:12px;font-size:1rem}
+.pix{background:#f5f5f4;padding:10px;border-radius:8px;word-break:break-all;font-size:.75rem;margin:10px 0}
+.acoes{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+footer{text-align:center;font-size:.8rem;color:#666;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>🎄 Rifa de Fim de Ano</h1><p>Concorra a uma Smart TV de 54 polegadas!</p></header>
+
+<section class="premio">
+  <div class="tv">📺</div>
+  <div class="info">
+    <h2>Smart TV 54"</h2>
+    <div class="preco">R$ 5,00 por número</div>
+    <p>Sorteio: <b>fim de ano</b> (data divulgada aqui e no WhatsApp)</p>
+    <div class="barra"><div id="progresso"></div></div>
+    <small id="vendidosTxt">Carregando…</small>
+  </div>
+</section>
+
+<main>
+  <div class="legenda"><span class="l1">Disponível</span><span class="l2">Selecionado</span><span class="l3">Reservado</span><span class="l4">Vendido</span></div>
+  <div class="grade" id="grade"></div>
+  <footer>Números reservados ficam bloqueados por 15 minutos aguardando o Pix. <a href="/admin.html">Admin</a></footer>
+</main>
+
+<div class="rodape">
+  <span><span id="qtd">0</span> número(s) · <strong id="total">R$ 0,00</strong></span>
+  <button id="btnComprar" disabled onclick="abrir('mCompra');resumo()">Comprar</button>
+</div>
+
+<div class="modal" id="mCompra"><div class="caixa">
+  <h2>Seus dados</h2>
+  <p style="margin-bottom:12px">Números: <b id="resumoNums"></b></p>
+  <input id="nome" placeholder="Nome completo">
+  <input id="tel" placeholder="WhatsApp com DDD" inputmode="tel">
+  <input id="email" type="email" placeholder="E-mail (opcional)">
+  <div class="acoes"><button class="sec" onclick="fechar('mCompra')">Cancelar</button><button id="btnPix" onclick="gerarPix()">Gerar Pix</button></div>
+</div></div>
+
+<div class="modal" id="mPix"><div class="caixa" style="text-align:center">
+  <h2>Pague com Pix</h2>
+  <p>Total: <b id="pixValor"></b></p>
+  <img id="qr" style="width:210px;margin:10px auto;display:block" alt="QR Code Pix">
+  <div class="pix" id="pixCodigo"></div>
+  <button class="sec" onclick="copiar()">Copiar código Pix</button>
+  <p id="pixStatus" style="margin-top:14px;font-size:.9rem">⏳ Aguardando pagamento… (a confirmação é automática)</p>
+</div></div>
+
+<div class="modal" id="mOk"><div class="caixa" style="text-align:center">
+  <h2>🎉 Pagamento confirmado!</h2><p id="okTxt" style="margin:12px 0"></p>
+  <button onclick="fechar('mOk')">Fechar</button>
+</div></div>
+
+<script src="/config.js"></script>
+<script>
+const TOTAL=500, PRECO=5;
+let estado={}, sel=new Set(), timer;
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pad=n=>String(n).padStart(3,'0');
+const abrir=id=>document.getElementById(id).classList.add('on');
+const fechar=id=>document.getElementById(id).classList.remove('on');
+
+async function carregar(){
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/numeros?select=numero,status,reservado_em`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${SUPABASE_ANON_KEY}`}});
+  const dados=await r.json(); estado={};
+  const lim=Date.now()-15*60000;
+  dados.forEach(d=>{estado[d.numero]= d.status==='reservado'&&new Date(d.reservado_em)<lim ? 'livre' : d.status;});
+  render();
+}
+function render(){
+  const g=document.getElementById('grade'); g.innerHTML='';
+  let pagos=0;
+  for(let i=1;i<=TOTAL;i++){
+    const st=estado[i]||'livre'; if(st==='pago')pagos++;
+    if(st!=='livre')sel.delete(i);
+    const d=document.createElement('div');
+    d.className='num'+(st==='pago'?' pago':st==='reservado'?' res':sel.has(i)?' sel':'');
+    d.textContent=pad(i);
+    if(st==='livre')d.onclick=()=>{sel.has(i)?sel.delete(i):sel.add(i);render();};
+    g.appendChild(d);
+  }
+  const pct=pagos/TOTAL*100;
+  document.getElementById('progresso').style.width=pct+'%';
+  document.getElementById('vendidosTxt').textContent=`${pagos} de ${TOTAL} vendidos (${pct.toFixed(0)}%)`;
+  document.getElementById('qtd').textContent=sel.size;
+  document.getElementById('total').textContent=brl(sel.size*PRECO);
+  document.getElementById('btnComprar').disabled=!sel.size;
+}
+function resumo(){document.getElementById('resumoNums').textContent=[...sel].sort((a,b)=>a-b).map(pad).join(', ');}
+
+async function gerarPix(){
+  const b=document.getElementById('btnPix'); b.disabled=true; b.textContent='Gerando…';
+  try{
+    const r=await fetch('/api/reservar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      numeros:[...sel],nome:document.getElementById('nome').value,telefone:document.getElementById('tel').value,email:document.getElementById('email').value})});
+    const j=await r.json();
+    if(!r.ok){alert(j.erro||'Erro');await carregar();return;}
+    document.getElementById('pixValor').textContent=brl(j.valor);
+    document.getElementById('qr').src='data:image/png;base64,'+j.qrcode;
+    document.getElementById('pixCodigo').textContent=j.copiaecola;
+    fechar('mCompra');abrir('mPix');
+    acompanhar(j.pedido,[...sel]);
+  }finally{b.disabled=false;b.textContent='Gerar Pix';}
+}
+function acompanhar(pedido,nums){
+  clearInterval(timer); const ini=Date.now();
+  timer=setInterval(async()=>{
+    const j=await fetch('/api/status?pedido='+pedido).then(r=>r.json());
+    if(j.status==='pago'){
+      clearInterval(timer);fechar('mPix');sel.clear();
+      document.getElementById('okTxt').innerHTML=`Seus números: <b>${j.numeros.sort((a,b)=>a-b).map(pad).join(', ')}</b><br>Tire um print desta tela. Boa sorte! 🍀`;
+      abrir('mOk');carregar();
+    } else if(Date.now()-ini>15*60000){
+      clearInterval(timer);document.getElementById('pixStatus').textContent='⌛ Tempo esgotado. Os números foram liberados.';
+    }
+  },4000);
+}
+function copiar(){navigator.clipboard.writeText(document.getElementById('pixCodigo').textContent);alert('Código Pix copiado!');}
+carregar(); setInterval(carregar,20000);
+</script>
+</body>
+</html>
